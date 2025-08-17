@@ -1,0 +1,256 @@
+{% extends "navbar.html" %}
+{% load crispy_forms_tags %}
+{% load humanize %}
+{% load tz %}
+{% block css_block %}
+<style>
+    body {
+        background-color: #eee
+    }
+
+    .time {
+        font-size: 9px !important
+    }
+
+    .socials i {
+        margin-right: 14px;
+        font-size: 17px;
+        color: #d2c8c8;
+        cursor: pointer
+    }
+
+    .feed-image img {
+        width: 100%;
+        height: auto
+    }
+</style>
+{% endblock css_block %}
+
+
+<!-- main content  -->
+{% block content %}
+
+
+
+
+{% for post in posts %}
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-center row">
+        <div class="col-md-8">
+            <div class="feed p-2">
+
+                <div class="bg-white border mt-2">
+                    <div>
+                        <div class="d-flex flex-row justify-content-between align-items-center p-2 border-bottom">
+                            <div class="d-flex flex-row align-items-center feed-text px-2">
+                                {% if post.author.user_profile.profile_pic %}
+                                <a href="{% url 'app_login:user' username=post.author.username %}">
+                                    <img class="rounded-circle" width="45"
+                                        src="/media/{{user.user_profile.profile_pic}}" class="rounded-circle" alt="">
+                                </a>
+                                {% else %}
+                                <a href="{% url 'app_login:user' username=post.author.username %}"><img
+                                        class="rounded-circle" width="45" src="/media/default.jpg"
+                                        class="rounded-circle"></a>
+                                {% endif %}
+
+                                <div class="d-flex flex-column flex-wrap ml-2">
+                                    {% if post.author == user %}
+                                    <a href="{% url 'app_login:profile' %}">
+                                        <span class="font-weight-bold">{{post.author}}</span>
+                                    </a>
+                                    {% else %}
+                                    <a href="{% url 'app_login:user' username=post.author.username %}"><span
+                                            class="font-weight-bold"> {{post.author}} </span></a>
+                                    {% endif %}
+
+                                    <span class="text-black-50 time"> {{post.upload_date}} </span>
+                                </div>
+                            </div>
+                            {% if post.author == user %}
+                              <div class="dropdown feed-icon px-2">
+                                <i class="fa fa-ellipsis-v text-black-50" id="dropdownMenuButton{{ post.pk }}"
+                                    data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;"></i>
+                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton{{ post.pk }}">
+                                    {% if post.author == user %}
+                                    <li>
+                                        <a class="dropdown-item delete-post"
+                                            href="{% url 'app_post:delete_post' post.pk %}"
+                                            data-post-id="{{ post.pk }}">Delete</a>
+                                    </li>
+                                    {% endif %}
+                                    <!-- You can add more options here -->
+                                </ul>
+                            </div>
+                            {% endif %}
+                            
+
+                        </div>
+                    </div>
+                    <div class="feed-image p-2 px-3">
+                        <img class="img-fluid img-responsive" src="/media/{{post.image}}">
+                    </div>
+
+                    <div class="bg-white border-top">
+                        <div class="d-flex flex-row fs-12 align-items-center">
+                            <div class="like p-2 cursor">
+                                {% if post.pk in liked_post_list %}
+                                <a href="{% url 'app_post:unliked' pk=post.pk %}" class="like-toggle"
+                                    data-post-id="{{ post.pk }}" data-liked="true"
+                                    data-like-url="{% url 'app_post:liked' pk=post.pk %}"
+                                    data-unlike-url="{% url 'app_post:unliked' pk=post.pk %}">
+                                    <i class="fa-solid fa-heart text-danger"></i>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'app_post:liked' pk=post.pk %}" class="like-toggle"
+                                    data-post-id="{{ post.pk }}" data-liked="false"
+                                    data-like-url="{% url 'app_post:liked' pk=post.pk %}"
+                                    data-unlike-url="{% url 'app_post:unliked' pk=post.pk %}">
+                                    <i class="fa-regular fa-heart"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+
+
+                            <div class="like p-2 cursor">
+                                <i class="fa fa-commenting-o"></i><span class="ml-1">Comment</span>
+                            </div>
+
+                            <div class="like p-2 cursor">
+                                <a href="{% url 'app_post:share' pk=post.pk %}">
+                                    <i class="fa fa-share"></i><span class="ml-1">Share</span>
+                                </a>
+                            </div>
+
+                        </div>
+
+                        <!-- New line for likes count -->
+                        <div id="likes-count-{{ post.pk }}"
+                            style="padding: 0 10px 10px 10px; font-weight: bold; font-size: 16px; color: #333;">
+                            {{ post.liked_post.count }} Likes
+                        </div>
+
+                    </div>
+
+                    <!-- Comment Section -->
+                    <div class="bg-light p-3">
+
+                        <!-- Existing comments -->
+                        {% for comment in post.comment_post.all %}
+                        <div class="d-flex mb-2">
+                            <img class="rounded-circle" width="35px" height="35px"
+                                src="/media/{{ post.author.user_profile.profile_pic|default:'default.jpg' }}" alt="">
+                            &nbsp;
+                            <div>
+                                <strong>{{ comment.user.username }}</strong>
+                                <p class="mb-1">{{ comment.comment }}</p>
+                                <span class="text-black-50 time">{{ post.upload_date|timezone:"Asia/Dhaka"|date:"M d, Y
+                                    H:i" }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No comments yet.</p>
+                        {% endfor %}
+
+
+                        <!-- Add comment form -->
+                        <form method="post" action="{% url 'app_post:add_comment' post.pk %}">
+                            {% csrf_token %}
+                            {{ comment_form.as_p }}
+                            <div class="mt-2 text-right">
+                                <button class="btn btn-primary btn-sm shadow-none" type="submit">Post comment</button>
+                            </div>
+                        </form>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<script>
+    document.querySelectorAll('a.like-toggle').forEach(anchor => {
+        anchor.addEventListener('click', function (event) {
+            event.preventDefault();
+
+            const postId = this.getAttribute('data-post-id');
+            const liked = this.getAttribute('data-liked') === 'true';
+            const url = this.getAttribute('href');
+            const likesCountElem = document.getElementById(`likes-count-${postId}`);
+            const icon = this.querySelector('i');
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'liked') {
+                        this.setAttribute('data-liked', 'true');
+                        this.href = this.getAttribute('data-unlike-url');
+                        icon.classList.remove('fa-regular');
+                        icon.classList.add('fa-solid', 'text-danger');
+                    } else if (data.status === 'unliked') {
+                        this.setAttribute('data-liked', 'false');
+                        this.href = this.getAttribute('data-like-url');
+                        icon.classList.remove('fa-solid', 'text-danger');
+                        icon.classList.add('fa-regular');
+                    }
+                    if (likesCountElem) {
+                        likesCountElem.textContent = `${data.likes_count} Likes`;
+                    }
+                })
+                .catch(err => console.error('Error:', err));
+        });
+    });
+    document.querySelectorAll('a.share-toggle').forEach(anchor => {
+        anchor.addEventListener('click', function (event) {
+            event.preventDefault();
+            const url = this.getAttribute('href');
+
+            fetch(url, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'shared') {
+                        alert("Post shared successfully!");
+                    }
+                })
+                .catch(err => console.error('Error:', err));
+        });
+    });
+
+    document.querySelectorAll('a.delete-post').forEach(anchor => {
+        anchor.addEventListener('click', function (event) {
+            event.preventDefault();
+            const url = this.getAttribute('href');
+            const postId = this.getAttribute('data-post-id');
+            const postDiv = this.closest('.feed');
+
+            if (confirm("Are you sure you want to delete this post?")) {
+                fetch(url, {
+                    method: 'GET',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'deleted') {
+                            if (postDiv) postDiv.remove();
+                            alert("Post deleted successfully!");
+                        } else if (data.status === 'forbidden') {
+                            alert("You cannot delete this post.");
+                        }
+                    })
+                    .catch(err => console.error('Error:', err));
+            }
+        });
+    });
+
+</script>
+{% endblock content %}

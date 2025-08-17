@@ -1,0 +1,114 @@
+{% extends "navbar.html" %}
+{% load crispy_forms_tags %}
+{% block title %}
+{{user.user_profile.full_name}} (@{{user.username}})
+{% endblock title %}
+
+{% block css_block %}
+<style>
+    .post-grid {
+        margin: 20px 0;
+        background-color: #000;
+        color: #fff;
+        font-family: Arial, sans-serif;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 300px;
+        gap: 2px;
+    }
+
+    .post {
+        position: relative;
+        background-color: #111;
+        overflow: hidden;
+    }
+
+    .post img,
+    .post video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .text-overlay {
+        position: absolute;
+        bottom: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
+        width: 100%;
+        padding: 10px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    .badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background-color: #e6007e;
+        color: white;
+        padding: 2px 6px;
+        font-size: 12px;
+        border-radius: 3px;
+    }
+
+    .icon-reel {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 16px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 4px 6px;
+        border-radius: 50%;
+    }
+</style>
+{% endblock css_block %}
+{% block content %}
+<div class="row">
+    <div class="col-sm-4">
+        {% if user_other.user_profile.profile_pic %}
+        <img width="140px" height="140px" src="/media/{{user.user_profile.profile_pic}}" class="rounded-circle" alt="">
+        {% else %}
+        <img width="140px" height="140px" src="/media/default.jpg" class="rounded-circle" alt="">
+        {% endif %}
+
+    </div>
+    <div class="col-sm-8">
+        <h3>{{user_other.username}} &nbsp;
+            {% if already_followed %}
+            <a href="{% url 'app_login:unfollow' username=user_other.username %}" class="btn btn-primary btn-sm">Unfollow</a>
+              {% else %}
+             <a href="{% url 'app_login:follow' username=user_other.username %}" class="btn btn-primary btn-sm">Follow</a></h3>
+             {% endif %}
+        <h3>{{user_other.user_profile.full_name}}</h3>
+        <h4> {{user_other.post.count}} Posts &nbsp; &nbsp; {{user_other.follower.count}} Follower &nbsp; &nbsp;
+            {{user_other.following.count}} Following </h4>
+        <p> {{user_other.user_profile.description|linebreaks}} </p>
+    </div>
+</div>
+<hr>
+<br>
+
+
+<!-- all post  -->
+<div>
+    <div class='post-grid'>
+        <div class="grid">
+            {% for post in user_other.post.all %}
+            <div class="post">
+                <img width="200px" height="400px" src="/media/{{post.image}}" alt="Lights" style="width:100%">
+                <div class="badge"></div>
+                <div class="icon-reel"></div>
+                <div class="text-overlay"> {{post.caption}} </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+
+
+
+    {% endblock content %}

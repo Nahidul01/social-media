@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+Sign Up
+{% endblock title %}
+{% block css_block %}
+<style>
+    .sign_up {
+        width: 450px;
+        border: 1px solid #ccc;
+        padding: 30px;
+        margin:50px;
+    }
+
+    .form-group {
+        padding: 10px;
+    }
+
+    .sign_btn {
+        padding-bottom: 10px;
+    }
+
+    .log_in {
+        margin: auto;
+        width: 60%;
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+        align-items: center;
+    }
+</style>
+{% endblock css_block %}
+
+{% block content %}
+
+<center>
+    <div class="sign_up">
+        <div>Sign Up</div>
+        <form action="" method="POST">
+            {{form|crispy}}
+
+            {% csrf_token %}
+            <div class="sign_btn">
+                <button type="submit" style="width: 100%;" class="btn btn-primary btn-sm">Sign Up</button>
+            </div>
+        </form>
+        <div class="log_in">
+            <p>you have an Account? <a href="{% url 'app_login:login_page' %}">Log In</a></p>
+        </div>
+    </div>
+
+</center>
+
+{% endblock content %}
